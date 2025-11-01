@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "715712730955",
+    "project_id": "forecastpm25-7f0bb",
+    "storage_bucket": "forecastpm25-7f0bb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:715712730955:android:a712f5276bfeb16c783ace",
+        "android_client_info": {
+          "package_name": "com.example.pm2_flutter_project"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDM5t89I5ohIU5sxw9NuYt3UrilPmf8nI0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

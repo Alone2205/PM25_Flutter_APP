@@ -75,28 +75,27 @@ class _MapScreenState extends State<MapScreen> {
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         setState(() {
-          _stations =
-              (data['stations'] as List).map((station) {
-                return {
-                  "nameTH": station["nameTH"],
-                  "nameEN": station["nameEN"],
-                  "areaTH": station["areaTH"],
-                  "areaEN": station["areaEN"],
-                  "position": LatLng(
-                    double.parse(station["lat"]),
-                    double.parse(station["long"]),
-                  ),
-                  "date": _parseValue(station["AQILast"]?["date"]),
-                  "time": _parseValue(station["AQILast"]?["time"]),
-                  "aqi": _parseValue(station["AQILast"]?["AQI"]?["aqi"]),
-                  "PM25": _parseValue(station["AQILast"]?["PM25"]?["value"]),
-                  "PM10": _parseValue(station["AQILast"]?["PM10"]?["value"]),
-                  "O3": _parseValue(station["AQILast"]?["O3"]?["value"]),
-                  "CO": _parseValue(station["AQILast"]?["CO"]?["value"]),
-                  "NO2": _parseValue(station["AQILast"]?["NO2"]?["value"]),
-                  "SO2": _parseValue(station["AQILast"]?["SO2"]?["value"]),
-                };
-              }).toList();
+          _stations = (data['stations'] as List).map((station) {
+            return {
+              "nameTH": station["nameTH"],
+              "nameEN": station["nameEN"],
+              "areaTH": station["areaTH"],
+              "areaEN": station["areaEN"],
+              "position": LatLng(
+                double.parse(station["lat"]),
+                double.parse(station["long"]),
+              ),
+              "date": _parseValue(station["AQILast"]?["date"]),
+              "time": _parseValue(station["AQILast"]?["time"]),
+              "aqi": _parseValue(station["AQILast"]?["AQI"]?["aqi"]),
+              "PM25": _parseValue(station["AQILast"]?["PM25"]?["value"]),
+              "PM10": _parseValue(station["AQILast"]?["PM10"]?["value"]),
+              "O3": _parseValue(station["AQILast"]?["O3"]?["value"]),
+              "CO": _parseValue(station["AQILast"]?["CO"]?["value"]),
+              "NO2": _parseValue(station["AQILast"]?["NO2"]?["value"]),
+              "SO2": _parseValue(station["AQILast"]?["SO2"]?["value"]),
+            };
+          }).toList();
         });
       }
     } catch (e) {
@@ -262,17 +261,45 @@ class _MapScreenState extends State<MapScreen> {
         ),
       ),
       elevation: 6,
-      action:
-          actionLabel.isNotEmpty
-              ? SnackBarAction(
-                label: actionLabel,
-                onPressed: onAction ?? () {},
-                textColor: textColor,
-              )
-              : null,
+      action: actionLabel.isNotEmpty
+          ? SnackBarAction(
+              label: actionLabel,
+              onPressed: onAction ?? () {},
+              textColor: textColor,
+            )
+          : null,
     );
     ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
+
+  // ===== ปุ่มควบคุมแบบเล็กในกรอบโปร่งใส (ซ้ายบน) =====
+  Widget _buildControlButton({
+    required IconData icon,
+    required Color color,
+    required VoidCallback onPressed,
+  }) {
+    return InkWell(
+      onTap: onPressed,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        width: 42,
+        height: 42,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.18),
+              blurRadius: 6,
+              offset: const Offset(2, 2),
+            ),
+          ],
+        ),
+        child: Icon(icon, color: Colors.white, size: 20),
+      ),
+    );
+  }
+  // =====================================================
 
   @override
   Widget build(BuildContext context) {
@@ -310,33 +337,33 @@ class _MapScreenState extends State<MapScreen> {
                       height: 50.0,
                       point: station["position"],
                       anchorPos: AnchorPos.align(AnchorAlign.center),
-                      builder:
-                          (ctx) => GestureDetector(
-                            onTap: () {
-                              _showSnackbar(
-                                "Station : ${station["nameTH"]}\n\n"
-                                "🌫️ AQI : ${station["aqi"]}\n"
-                                "💨 PM2.5 : ${station["PM25"]}\n"
-                                "💨 PM10 : ${station["PM10"]}\n",
-                                backgroundColor: Color(0xFFF3F3F3),
-                                textColor: Colors.black,
-                                actionLabel: 'MORE INFO',
-                                fontSize: 16.0,
-                                fontFamily: 'NotoSansThai',
-                                onAction: () {
-                                  showCustomDialog(context, station);
-                                },
-                              );
-                              _zoomToStation(station["position"]);
+                      builder: (ctx) => GestureDetector(
+                        onTap: () {
+                          _showSnackbar(
+                            "Station : ${station["nameTH"]}\n\n"
+                            "🌫️ AQI : ${station["aqi"]}\n"
+                            "💨 PM2.5 : ${station["PM25"]}\n"
+                            "💨 PM10 : ${station["PM10"]}\n",
+                            backgroundColor: Color(0xFFF3F3F3),
+                            textColor: Colors.black,
+                            actionLabel: 'MORE INFO',
+                            fontSize: 16.0,
+                            fontFamily: 'NotoSansThai',
+                            onAction: () {
+                              showCustomDialog(context, station);
                             },
-                            child: MyMapMarker(station: station),
-                          ),
+                          );
+                          _zoomToStation(station["position"]);
+                        },
+                        child: MyMapMarker(station: station),
+                      ),
                     );
                   }),
                 ],
               ),
             ],
           ),
+
           if (_isMessageVisible)
             Positioned(
               top: 50,
@@ -372,40 +399,56 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ),
             ),
+
+          // ===== ปุ่มควบคุม: ซ้ายบน + กรอบโปร่งใส =====
           Positioned(
-            bottom: 20,
-            right: 20,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FloatingActionButton(
-                  heroTag: 'zoomIn',
-                  child: const Icon(Icons.add),
-                  onPressed:
-                      () => _mapController.move(
-                        _mapController.center,
-                        _mapController.zoom + 1,
-                      ),
-                ),
-                const SizedBox(height: 12),
-                FloatingActionButton(
-                  heroTag: 'zoomOut',
-                  child: const Icon(Icons.remove),
-                  onPressed:
-                      () => _mapController.move(
-                        _mapController.center,
-                        _mapController.zoom - 1,
-                      ),
-                ),
-                const SizedBox(height: 12),
-                FloatingActionButton(
-                  heroTag: 'location',
-                  onPressed: () => _getUserLocation(true),
-                  child: const Icon(Icons.my_location),
-                ),
-              ],
+            top: 16,
+            left: 16,
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.92),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 8,
+                    offset: const Offset(2, 2),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildControlButton(
+                    icon: Icons.add,
+                    color: Colors.green,
+                    onPressed: () => _mapController.move(
+                      _mapController.center,
+                      _mapController.zoom + 1,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _buildControlButton(
+                    icon: Icons.remove,
+                    color: Colors.redAccent,
+                    onPressed: () => _mapController.move(
+                      _mapController.center,
+                      _mapController.zoom - 1,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _buildControlButton(
+                    icon: Icons.my_location,
+                    color: Colors.blueAccent,
+                    onPressed: () => _getUserLocation(true),
+                  ),
+                ],
+              ),
             ),
           ),
+          // ==============================================
+
           Positioned(
             top: 20,
             right: 20,
